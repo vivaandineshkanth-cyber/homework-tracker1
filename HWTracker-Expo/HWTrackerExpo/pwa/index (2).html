@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Homework Tracker</title>
+  <meta name="description" content="Track your homework assignments" />
+  <meta name="theme-color" content="#0a0f2e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HW Tracker" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: #0a0f2e; color: #e2e8f0; font-family: 'Space Mono', monospace; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #0d1535; }
+    ::-webkit-scrollbar-thumb { background: #1e3a8a; border-radius: 2px; }
+    #app { min-height: 100vh; min-height: 100dvh; background: #0a0f2e; }
+
+    /* LOGIN SCREEN */
+    .login-screen {
+      min-height: 100vh; min-height: 100dvh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; padding-top: max(24px, env(safe-area-inset-top, 24px));
+      background: radial-gradient(ellipse at 50% 0%, #1e1b4b 0%, #0a0f2e 60%);
+    }
+    .login-logo {
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, #1e1b4b, #0d1a4a);
+      border: 1px solid #3730a3; border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; margin-bottom: 24px;
+      box-shadow: 0 0 40px #7c3aed33;
+    }
+    .login-title { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -0.03em; text-align: center; margin-bottom: 6px; }
+    .login-title span { background: linear-gradient(135deg, #a78bfa, #7c3aed); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .login-sub { font-size: 11px; color: #4a4a64; text-align: center; margin-bottom: 32px; letter-spacing: 0.05em; }
+    .login-card { width: 100%; max-width: 360px; background: #0d1535; border: 1px solid #1e2d5a; border-radius: 14px; padding: 28px 24px; animation: fadeIn 0.3s ease; }
+    .login-tabs { display: flex; gap: 0; margin-bottom: 24px; background: #070d24; border-radius: 8px; padding: 3px; }
+    .login-tab { flex: 1; padding: 8px; border: none; border-radius: 6px; cursor: pointer; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; transition: all 0.15s ease; }
+    .login-tab.active { background: #7c3aed; color: #fff; }
+    .login-tab.inactive { background: transparent; color: #4a4a64; }
+    .login-fields { display: flex; flex-direction: column; gap: 12px; }
+    .field-label { font-size: 10px; color: #64648a; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 5px; }
+    .login-error { background: #450a0a; border: 1px solid #7f1d1d; border-radius: 6px; padding: 10px 12px; font-size: 11px; color: #fca5a5; text-align: center; animation: shake 0.3s ease; }
+    .login-success { background: #052e16; border: 1px solid #14532d; border-radius: 6px; padding: 10px 12px; font-size: 11px; color: #86efac; text-align: center; }
+    .btn-login { background: linear-gradient(135deg, #7c3aed, #5b21b6); color: #fff; padding: 12px; border-radius: 8px; font-size: 13px; font-weight: 700; width: 100%; border: none; cursor: pointer; font-family: 'Space Mono', monospace; transition: all 0.15s ease; margin-top: 4px; }
+    .btn-login:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-login:active { transform: translateY(0); }
+    .login-footer { margin-top: 20px; text-align: center; font-size: 10px; color: #2e3a5a; line-height: 1.6; }
+    .login-input { background: #070d24; border: 1px solid #1e2d5a; color: #e2e8f0; font-family: 'Space Mono', monospace; font-size: 13px; padding: 11px 13px; border-radius: 8px; outline: none; width: 100%; transition: border-color 0.2s; -webkit-appearance: none; }
+    .login-input:focus { border-color: #7c3aed; }
+    .login-input::placeholder { color: #2e3a5a; }
+
+    /* APP HEADER */
+    .header { background: linear-gradient(135deg, #070d24 0%, #0d1a4a 100%); border-bottom: 1px solid #1e2d5a; padding: 20px 20px 18px; padding-top: max(20px, env(safe-area-inset-top, 20px)); }
+    .header-inner { max-width: 680px; margin: 0 auto; }
+    .header-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+    .title-hw { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; background: linear-gradient(135deg, #a78bfa, #7c3aed); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .title-tracker { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: #e2e8f0; }
+    .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .user-pill { display: flex; align-items: center; gap: 7px; background: #070d24; border: 1px solid #1e2d5a; border-radius: 99px; padding: 5px 10px 5px 7px; cursor: pointer; transition: border-color 0.15s; }
+    .user-pill:hover { border-color: #7c3aed; }
+    .user-avatar { width: 22px; height: 22px; border-radius: 99px; background: linear-gradient(135deg, #7c3aed, #3b82f6); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; flex-shrink: 0; }
+    .user-name { font-size: 11px; color: #a5b4fc; font-weight: 700; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .user-logout { font-size: 10px; color: #4a4a64; margin-left: 2px; }
+    .status-counts { display: flex; gap: 10px; align-items: center; }
+    .status-num { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; }
+    .status-sub { font-size: 10px; color: #64648a; margin-left: 3px; }
+    .status-divider { width: 1px; height: 20px; background: #1e2d5a; }
+    .progress-bar-wrap { background: #070d24; border-radius: 99px; height: 3px; overflow: hidden; margin-bottom: 14px; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #7c3aed, #22c55e); border-radius: 99px; transition: width 0.4s ease; }
+    .search-row { display: flex; gap: 8px; }
+
+    /* INPUTS */
+    .input-field { background: #070d24; border: 1px solid #1e2d5a; color: #e2e8f0; font-family: 'Space Mono', monospace; font-size: 13px; padding: 10px 12px; border-radius: 6px; outline: none; width: 100%; transition: border-color 0.2s; -webkit-appearance: none; appearance: none; }
+    .input-field:focus { border-color: #7c3aed; }
+    .input-field::placeholder { color: #2e3a5a; }
+    select.input-field option { background: #070d24; }
+    input[type="date"].input-field::-webkit-calendar-picker-indicator { filter: invert(0.4); }
+
+    /* BUTTONS */
+    .btn { cursor: pointer; border: none; transition: all 0.15s ease; font-family: 'Space Mono', monospace; font-weight: 700; }
+    .btn:hover { opacity: 0.85; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-add { background: #7c3aed; color: #fff; padding: 10px 16px; border-radius: 6px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+    .btn-add.active { background: #3b0764; }
+    .btn-save { background: linear-gradient(135deg, #7c3aed, #5b21b6); color: #fff; padding: 11px; border-radius: 6px; font-size: 13px; width: 100%; }
+    .btn-icon { background: #070d24; border: 1px solid #1e2d5a !important; color: #64648a; width: 30px; height: 30px; border-radius: 6px; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+    .btn-clear { background: transparent; border: 1px solid #1e2d5a; color: #4a4a64; padding: 8px 16px; border-radius: 6px; font-size: 11px; }
+
+    /* BODY */
+    .body { max-width: 680px; margin: 0 auto; padding: 20px; padding-bottom: max(20px, env(safe-area-inset-bottom, 20px)); }
+
+    /* FORM */
+    .form-wrap { background: #0d1535; border: 1px solid #1e2d5a; border-radius: 10px; padding: 20px; margin-bottom: 20px; animation: slideIn 0.2s ease; }
+    .form-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; color: #7c3aed; margin-bottom: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .form-fields { display: flex; flex-direction: column; gap: 10px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    @media (max-width: 400px) { .form-row { grid-template-columns: 1fr; } }
+
+    /* FILTERS */
+    .filters { display: flex; gap: 6px; margin-bottom: 16px; align-items: center; }
+    .filter-btn { cursor: pointer; transition: all 0.15s ease; border: none; padding: 6px 14px; border-radius: 99px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; }
+    .filter-btn:hover { opacity: 0.8; }
+    .filter-btn.active { background: #7c3aed; border: 1px solid #7c3aed; color: #fff; }
+    .filter-btn.inactive { background: #0d1535; border: 1px solid #1e2d5a; color: #64648a; }
+    .filter-count { margin-left: auto; font-size: 11px; color: #4a4a64; }
+
+    /* TASKS */
+    .task-list { display: flex; flex-direction: column; gap: 8px; }
+    .task-card { border-radius: 8px; padding: 14px 16px; transition: transform 0.15s ease, opacity 0.2s; animation: fadeIn 0.2s ease; }
+    .task-card:hover { transform: translateX(4px); }
+    .task-card.done { opacity: 0.5; }
+    .task-inner { display: flex; align-items: flex-start; gap: 12px; }
+    .task-check { width: 20px; height: 20px; cursor: pointer; accent-color: #7c3aed; flex-shrink: 0; margin-top: 2px; }
+    .task-body { flex: 1; min-width: 0; }
+    .task-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; color: #e2e8f0; word-break: break-word; margin-bottom: 6px; }
+    .task-title.done { color: #4a4a64; text-decoration: line-through; }
+    .task-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .task-priority { font-size: 11px; color: #4a4a64; }
+    .task-due { font-size: 11px; font-weight: 700; }
+    .task-note { font-size: 10px; color: #4a4a64; font-style: italic; }
+    .task-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .empty { text-align: center; padding: 60px 20px; color: #1e3a8a; font-size: 13px; }
+    .empty-icon { font-size: 36px; margin-bottom: 12px; }
+    .footer { margin-top: 20px; text-align: center; }
+
+    /* INSTALL BANNER */
+    .install-banner { position: fixed; bottom: 0; left: 0; right: 0; background: linear-gradient(135deg, #1e1b4b, #0d1a4a); border-top: 1px solid #3730a3; padding: 14px 20px; padding-bottom: max(14px, env(safe-area-inset-bottom, 14px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; z-index: 100; animation: slideUp 0.3s ease; }
+    .install-text { font-size: 12px; color: #a5b4fc; line-height: 1.4; }
+    .install-text strong { color: #e2e8f0; display: block; margin-bottom: 2px; }
+    .btn-install { background: #7c3aed; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 12px; white-space: nowrap; font-family: 'Space Mono', monospace; font-weight: 700; border: none; cursor: pointer; }
+    .btn-dismiss { background: transparent; border: none; color: #4a4a64; font-size: 18px; cursor: pointer; flex-shrink: 0; }
+
+    @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  </style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SUBJECTS = ["Math","Science","English","History","Art","PE","Other"];
+const PRIORITIES = ["Low","Medium","High"];
+const SUBJECT_COLORS = { Math:"#f97316", Science:"#22c55e", English:"#3b82f6", History:"#a855f7", Art:"#ec4899", PE:"#14b8a6", Other:"#94a3b8" };
+const PRIORITY_ICONS = { Low:"○", Medium:"◑", High:"●" };
+
+let currentUser = null;
+let authMode = "login";
+let authError = "";
+let authSuccess = "";
+let tasks = [];
+let form = { title:"", subject:"Math", due:"", priority:"Medium", notes:"" };
+let showForm = false;
+let filter = "All";
+let editId = null;
+let search = "";
+let deferredPrompt = null;
+let showInstall = false;
+
+function getUsers() { try { return JSON.parse(localStorage.getItem("hw-users")||"{}"); } catch { return {}; } }
+function saveUsers(u) { localStorage.setItem("hw-users", JSON.stringify(u)); }
+
+async function hashPassword(pw) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+function getInitials(u) { return u.slice(0,2).toUpperCase(); }
+
+function loadSession() {
+  try { const s = JSON.parse(sessionStorage.getItem("hw-session")||"null"); if (s?.username) { currentUser = s; return true; } } catch {}
+  return false;
+}
+function saveSession() { sessionStorage.setItem("hw-session", JSON.stringify(currentUser)); }
+function clearSession() { sessionStorage.removeItem("hw-session"); }
+
+function loadTasks() {
+  if (!currentUser) { tasks = []; return; }
+  try { tasks = JSON.parse(localStorage.getItem(`hw-tasks-${currentUser.username}`)||"[]"); } catch { tasks = []; }
+}
+function saveTasks() {
+  if (!currentUser) return;
+  localStorage.setItem(`hw-tasks-${currentUser.username}`, JSON.stringify(tasks));
+}
+
+function escHtml(s) { return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function formatDate(d) {
+  if (!d) return "";
+  const today = new Date(); today.setHours(0,0,0,0);
+  const due = new Date(d+"T00:00:00");
+  const diff = Math.round((due-today)/86400000);
+  if (diff<0) return `${Math.abs(diff)}d overdue`;
+  if (diff===0) return "Due today!";
+  if (diff===1) return "Due tomorrow";
+  return `${diff}d left`;
+}
+function urgencyColor(d) {
+  if (!d) return "#94a3b8";
+  const today = new Date(); today.setHours(0,0,0,0);
+  const due = new Date(d+"T00:00:00");
+  const diff = Math.round((due-today)/86400000);
+  if (diff<0) return "#ef4444";
+  if (diff===0) return "#f97316";
+  if (diff<=2) return "#eab308";
+  return "#22c55e";
+}
+function getVisible() {
+  return tasks
+    .filter(t => filter==="All"?true:filter==="Done"?t.done:!t.done)
+    .filter(t => t.title.toLowerCase().includes(search.toLowerCase())||t.subject.toLowerCase().includes(search.toLowerCase()))
+    .sort((a,b) => {
+      if (a.done!==b.done) return a.done?1:-1;
+      if (!a.due&&!b.due) return 0; if (!a.due) return 1; if (!b.due) return -1;
+      return new Date(a.due)-new Date(b.due);
+    });
+}
+
+// ── LOGIN RENDER ──
+function renderLogin() {
+  document.getElementById("app").innerHTML = `
+    <div class="login-screen">
+      <div class="login-logo">✓</div>
+      <div class="login-title"><span>HOMEWORK</span> TRACKER</div>
+      <div class="login-sub">YOUR ASSIGNMENTS. YOUR ACCOUNT.</div>
+      <div class="login-card">
+        <div class="login-tabs">
+          <button class="login-tab ${authMode==="login"?"active":"inactive"}" id="tab-login">LOG IN</button>
+          <button class="login-tab ${authMode==="signup"?"active":"inactive"}" id="tab-signup">SIGN UP</button>
+        </div>
+        <div class="login-fields">
+          ${authError?`<div class="login-error">${escHtml(authError)}</div>`:""}
+          ${authSuccess?`<div class="login-success">${escHtml(authSuccess)}</div>`:""}
+          <div>
+            <div class="field-label">Username</div>
+            <input class="login-input" id="auth-username" type="text" placeholder="e.g. alex123" autocomplete="username" autocapitalize="none" spellcheck="false" />
+          </div>
+          <div>
+            <div class="field-label">Password</div>
+            <input class="login-input" id="auth-password" type="password" placeholder="••••••••" autocomplete="${authMode==="signup"?"new-password":"current-password"}" />
+          </div>
+          ${authMode==="signup"?`
+          <div>
+            <div class="field-label">Confirm Password</div>
+            <input class="login-input" id="auth-confirm" type="password" placeholder="••••••••" autocomplete="new-password" />
+          </div>`:""}
+          <button class="btn-login" id="auth-submit">${authMode==="login"?"LOG IN →":"CREATE ACCOUNT →"}</button>
+        </div>
+      </div>
+      <div class="login-footer">🔒 Data stored locally on this device only.<br>No server. No cloud. Just you.</div>
+    </div>`;
+  bindLoginEvents();
+  setTimeout(()=>document.getElementById("auth-username")?.focus(), 50);
+}
+
+function bindLoginEvents() {
+  document.getElementById("tab-login")?.addEventListener("click",()=>{authMode="login";authError="";authSuccess="";renderLogin();});
+  document.getElementById("tab-signup")?.addEventListener("click",()=>{authMode="signup";authError="";authSuccess="";renderLogin();});
+  document.getElementById("auth-submit")?.addEventListener("click", handleAuth);
+  ["auth-password","auth-confirm"].forEach(id=>document.getElementById(id)?.addEventListener("keydown",e=>{if(e.key==="Enter")handleAuth();}));
+  document.getElementById("auth-username")?.addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("auth-password")?.focus();});
+}
+
+async function handleAuth() {
+  const username = document.getElementById("auth-username")?.value.trim().toLowerCase();
+  const password = document.getElementById("auth-password")?.value;
+  const confirm = document.getElementById("auth-confirm")?.value;
+  authError=""; authSuccess="";
+  if (!username) { authError="Please enter a username."; renderLogin(); return; }
+  if (username.length<2) { authError="Username must be at least 2 characters."; renderLogin(); return; }
+  if (!password) { authError="Please enter a password."; renderLogin(); return; }
+  const users = getUsers();
+  if (authMode==="signup") {
+    if (password.length<4) { authError="Password must be at least 4 characters."; renderLogin(); return; }
+    if (password!==confirm) { authError="Passwords don't match."; renderLogin(); return; }
+    if (users[username]) { authError="Username already taken. Try another."; renderLogin(); return; }
+    const hashed = await hashPassword(password);
+    users[username]=hashed; saveUsers(users);
+    authSuccess="Account created! Logging you in…"; renderLogin();
+    await new Promise(r=>setTimeout(r,700));
+    currentUser={username,initials:getInitials(username)};
+    saveSession(); loadTasks(); authError=""; authSuccess=""; render();
+  } else {
+    if (!users[username]) { authError="No account found. Sign up first."; renderLogin(); return; }
+    const hashed = await hashPassword(password);
+    if (users[username]!==hashed) { authError="Wrong password. Try again."; renderLogin(); return; }
+    currentUser={username,initials:getInitials(username)};
+    saveSession(); loadTasks(); authError=""; authSuccess=""; render();
+  }
+}
+
+// ── APP RENDER ──
+function render() {
+  if (!currentUser) { renderLogin(); return; }
+  const pending=tasks.filter(t=>!t.done).length;
+  const done=tasks.filter(t=>t.done).length;
+  const visible=getVisible();
+  const pct=tasks.length?Math.round((done/tasks.length)*100):0;
+
+  document.getElementById("app").innerHTML = `
+    <div class="header">
+      <div class="header-inner">
+        <div class="header-top">
+          <div>
+            <div class="title-hw">HOMEWORK</div>
+            <div class="title-tracker">TRACKER</div>
+          </div>
+          <div class="header-right">
+            <div class="user-pill" id="logout-btn" title="Log out">
+              <div class="user-avatar">${escHtml(currentUser.initials)}</div>
+              <span class="user-name">${escHtml(currentUser.username)}</span>
+              <span class="user-logout">⏻</span>
+            </div>
+            <div class="status-counts">
+              <div><span class="status-num" style="color:#f97316">${pending}</span><span class="status-sub">pending</span></div>
+              <div class="status-divider"></div>
+              <div><span class="status-num" style="color:#22c55e">${done}</span><span class="status-sub">done</span></div>
+            </div>
+          </div>
+        </div>
+        ${tasks.length>0?`<div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%"></div></div>`:""}
+        <div class="search-row">
+          <input class="input-field" id="search-input" placeholder="Search tasks..." value="${escHtml(search)}" />
+          <button class="btn btn-add ${showForm?"active":""}" id="toggle-form">${showForm?"✕ Cancel":"+ Add Task"}</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="body">
+      ${showForm?`
+      <div class="form-wrap">
+        <div class="form-title">${editId!==null?"Edit Task":"New Task"}</div>
+        <div class="form-fields">
+          <input class="input-field" id="f-title" placeholder="Task title *" value="${escHtml(form.title)}" />
+          <div class="form-row">
+            <select class="input-field" id="f-subject">${SUBJECTS.map(s=>`<option${s===form.subject?" selected":""}>${s}</option>`).join("")}</select>
+            <input class="input-field" id="f-due" type="date" value="${form.due}" />
+            <select class="input-field" id="f-priority">${PRIORITIES.map(p=>`<option${p===form.priority?" selected":""}>${p}</option>`).join("")}</select>
+          </div>
+          <input class="input-field" id="f-notes" placeholder="Notes (optional)" value="${escHtml(form.notes)}" />
+          <button class="btn btn-save" id="save-btn">${editId!==null?"Save Changes":"Add Task"}</button>
+        </div>
+      </div>`:""}
+
+      <div class="filters">
+        ${["All","Pending","Done"].map(f=>`<button class="filter-btn ${filter===f?"active":"inactive"}" data-filter="${f}">${f.toUpperCase()}</button>`).join("")}
+        <span class="filter-count">${visible.length} task${visible.length!==1?"s":""}</span>
+      </div>
+
+      ${visible.length===0?`
+        <div class="empty"><div class="empty-icon">✓</div>${tasks.length===0?"No tasks yet. Add your first assignment!":"No matching tasks."}</div>`:`
+        <div class="task-list">${visible.map(t=>{
+          const color=SUBJECT_COLORS[t.subject]||"#7c3aed";
+          return `
+          <div class="task-card ${t.done?"done":""}" style="background:${t.done?"#0a0f2e":"#0d1535"};border:1px solid ${t.done?"#0d1535":"#1e2d5a"};border-left:3px solid ${t.done?"#1e2d5a":color}">
+            <div class="task-inner">
+              <input type="checkbox" class="task-check" data-id="${t.id}" ${t.done?"checked":""} />
+              <div class="task-body">
+                <div class="task-title ${t.done?"done":""}">${escHtml(t.title)}</div>
+                <div class="task-meta">
+                  <span class="tag" style="background:${color}22;color:${color};border:1px solid ${color}44">${t.subject}</span>
+                  <span class="task-priority">${PRIORITY_ICONS[t.priority]} ${t.priority}</span>
+                  ${t.due?`<span class="task-due" style="color:${t.done?"#4a4a64":urgencyColor(t.due)}">⏰ ${formatDate(t.due)}</span>`:""}
+                  ${t.notes?`<span class="task-note" title="${escHtml(t.notes)}">📝 note</span>`:""}
+                </div>
+              </div>
+              <div class="task-actions">
+                <button class="btn btn-icon edit-btn" data-id="${t.id}">✎</button>
+                <button class="btn btn-icon delete-btn" data-id="${t.id}">✕</button>
+              </div>
+            </div>
+          </div>`;
+        }).join("")}</div>`}
+
+      ${tasks.length>0&&done>0?`<div class="footer"><button class="btn btn-clear" id="clear-done">Clear ${done} completed task${done!==1?"s":""}</button></div>`:""}
+    </div>
+
+    ${showInstall?`
+    <div class="install-banner">
+      <div class="install-text"><strong>Add to Home Screen</strong>Install for quick access & offline use.</div>
+      <button class="btn-install" id="install-btn">Install</button>
+      <button class="btn-dismiss" id="dismiss-install">✕</button>
+    </div>`:""}`;
+
+  bindAppEvents();
+}
+
+function bindAppEvents() {
+  document.getElementById("logout-btn")?.addEventListener("click",()=>{
+    if (confirm(`Log out of "${currentUser.username}"?`)) {
+      clearSession(); currentUser=null; tasks=[]; showForm=false; editId=null; search=""; filter="All";
+      authError=""; authSuccess=""; renderLogin();
+    }
+  });
+  document.getElementById("search-input")?.addEventListener("input",e=>{search=e.target.value;render();});
+  document.getElementById("toggle-form")?.addEventListener("click",()=>{
+    showForm=!showForm;
+    if(!showForm){editId=null;form={title:"",subject:"Math",due:"",priority:"Medium",notes:""};}
+    render();
+  });
+  document.getElementById("f-title")?.addEventListener("input",e=>form.title=e.target.value);
+  document.getElementById("f-subject")?.addEventListener("change",e=>form.subject=e.target.value);
+  document.getElementById("f-due")?.addEventListener("change",e=>form.due=e.target.value);
+  document.getElementById("f-priority")?.addEventListener("change",e=>form.priority=e.target.value);
+  document.getElementById("f-notes")?.addEventListener("input",e=>form.notes=e.target.value);
+  document.getElementById("save-btn")?.addEventListener("click",saveTask);
+  document.getElementById("clear-done")?.addEventListener("click",()=>{tasks=tasks.filter(t=>!t.done);saveTasks();render();});
+  document.getElementById("install-btn")?.addEventListener("click",()=>{deferredPrompt?.prompt();showInstall=false;render();});
+  document.getElementById("dismiss-install")?.addEventListener("click",()=>{showInstall=false;render();});
+  document.querySelectorAll(".filter-btn").forEach(btn=>btn.addEventListener("click",()=>{filter=btn.dataset.filter;render();}));
+  document.querySelectorAll(".task-check").forEach(cb=>cb.addEventListener("change",()=>{
+    const id=Number(cb.dataset.id);tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);saveTasks();render();
+  }));
+  document.querySelectorAll(".edit-btn").forEach(btn=>btn.addEventListener("click",()=>{
+    const t=tasks.find(t=>t.id===Number(btn.dataset.id));
+    if(t){form={title:t.title,subject:t.subject,due:t.due,priority:t.priority,notes:t.notes||""};editId=t.id;showForm=true;render();}
+  }));
+  document.querySelectorAll(".delete-btn").forEach(btn=>btn.addEventListener("click",()=>{
+    tasks=tasks.filter(t=>t.id!==Number(btn.dataset.id));saveTasks();render();
+  }));
+}
+
+function saveTask() {
+  if(!form.title.trim()){document.getElementById("f-title")?.focus();return;}
+  if(editId!==null){tasks=tasks.map(t=>t.id===editId?{...t,...form}:t);editId=null;}
+  else{tasks.push({...form,id:Date.now(),done:false,created:new Date().toISOString()});}
+  form={title:"",subject:"Math",due:"",priority:"Medium",notes:""};
+  showForm=false;saveTasks();render();
+}
+
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();deferredPrompt=e;
+  if(!localStorage.getItem("install-dismissed")){showInstall=true;if(currentUser)render();}
+});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+if(loadSession()){loadTasks();render();}else{renderLogin();}
+</script>
+</body>
+</html>
